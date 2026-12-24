@@ -399,12 +399,11 @@
             display: inline-block;
         }
 
-        /* Corner Reopen Letter Button */
-        .reopen-letter-btn {
+        /* Corner Action Buttons (Reopen Letter & Music) */
+        .top-icon-btn {
             position: fixed;
             top: 22px;
-            right: 22px;
-            z-index: 25;
+            z-index: 60;
             width: 44px;
             height: 44px;
             border-radius: 50%;
@@ -423,15 +422,23 @@
             transition: opacity 0.4s ease, transform 0.25s ease, background 0.2s ease;
         }
 
-        .reopen-letter-btn.visible {
+        .top-icon-btn.visible {
             opacity: 1;
             pointer-events: auto;
             transform: scale(1);
         }
 
-        .reopen-letter-btn:hover {
+        .top-icon-btn:hover {
             background: rgba(212, 175, 55, 0.24);
             transform: scale(1.08);
+        }
+
+        .reopen-letter-btn {
+            right: 22px;
+        }
+
+        .music-toggle-btn {
+            right: 76px;
         }
 
         /* Subtle Bottom Interaction Hint */
@@ -494,7 +501,8 @@
 
     <div class="bottom-hint" id="bottom-hint">Nhấn vào ảnh bất kỳ để phóng to • Kéo để xoay</div>
 
-    <button class="reopen-letter-btn" id="btn-reopen-letter" title="Đọc lại lời chúc" aria-label="Đọc lại lời chúc">💌</button>
+    <button class="top-icon-btn music-toggle-btn" id="btn-music-toggle" title="Bật/tắt nhạc" aria-label="Bật hoặc tắt nhạc">🔊</button>
+    <button class="top-icon-btn reopen-letter-btn" id="btn-reopen-letter" title="Đọc lại lời chúc" aria-label="Đọc lại lời chúc">💌</button>
 
     <!-- Envelope & Letter Overlay -->
     <div id="greeting-overlay" role="dialog" aria-modal="true" aria-labelledby="greeting-title">
@@ -519,7 +527,7 @@
             </div>
             <h2 class="card-title" id="greeting-title">Merry Christmas</h2>
             <p class="card-message" id="greeting-text"></p>
-            <div class="card-signature" id="greeting-signature">— Dũng</div>
+            <div class="card-signature" id="greeting-signature">— abcduxguyxn</div>
             <div class="card-subhint" id="greeting-subhint">Đang viết lời chúc...</div>
             <button class="close-letter-btn" id="btn-close-letter">Đóng thư</button>
         </div>
@@ -540,8 +548,11 @@
             date: '24.12.2026',
             title: 'Merry Christmas',
             message: 'Chúc Ngọc một mùa Giáng Sinh thật ấm áp, bình an và luôn rạng rỡ nụ cười.\nMong những khoảnh khắc đẹp nhất sẽ luôn ở bên bạn!',
-            signature: '— Dũng'
+            signature: '— abcduxguyxn'
         };
+
+        // Muốn dùng nhạc MP3 riêng: chép file audio.mp3 vào thư mục gốc và đổi thành './audio.mp3'
+        const CUSTOM_MUSIC_URL = '';
 
         const PHOTO_PATHS = [
             './img/photo_01.jpg', './img/photo_02.jpg', './img/photo_03.jpg', './img/photo_04.jpg',
@@ -604,6 +615,7 @@
         const greetingSubhintEl = document.getElementById('greeting-subhint');
         const closeLetterBtn = document.getElementById('btn-close-letter');
         const reopenLetterBtn = document.getElementById('btn-reopen-letter');
+        const musicToggleBtn = document.getElementById('btn-music-toggle');
         const bottomHintEl = document.getElementById('bottom-hint');
         const canvasContainer = document.getElementById('canvas-container');
 
@@ -1110,7 +1122,196 @@
         }
 
         // ==========================================
-        // 3. PHONG BÌ -> LỜI CHÚC -> BUNG RA -> CÂY THÔNG & ẢNH LƠ LỬNG
+        // 3. NHẠC NỀN GIÁNG SINH (HỘP NHẠC / MP3)
+        // ==========================================
+        const NOTE_FREQ = {
+            C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+            C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+            C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99
+        };
+
+        // Silent Night (Đêm Thánh Vô Cùng) - warm snowglobe music-box arrangement
+        const MUSIC_SCORE = [
+            ['G4', 1.5, ['C3', 'G3', 'E4']], ['A4', 0.5], ['G4', 1.0],
+            ['E4', 3.0, ['C3', 'G3', 'E4']],
+            ['G4', 1.5, ['C3', 'G3', 'E4']], ['A4', 0.5], ['G4', 1.0],
+            ['E4', 3.0, ['C3', 'G3', 'E4']],
+            ['D5', 2.0, ['G3', 'D4', 'F4']], ['D5', 1.0],
+            ['B4', 3.0, ['G3', 'D4', 'F4']],
+            ['C5', 2.0, ['C3', 'G3', 'E4']], ['C5', 1.0],
+            ['G4', 3.0, ['C3', 'G3', 'E4']],
+            ['A4', 2.0, ['F3', 'C4', 'A4']], ['A4', 1.0],
+            ['C5', 1.5, ['F3', 'C4']], ['B4', 0.5], ['A4', 1.0],
+            ['G4', 1.5, ['C3', 'G3', 'E4']], ['A4', 0.5], ['G4', 1.0],
+            ['E4', 3.0, ['C3', 'G3', 'E4']],
+            ['A4', 2.0, ['F3', 'C4', 'A4']], ['A4', 1.0],
+            ['C5', 1.5, ['F3', 'C4']], ['B4', 0.5], ['A4', 1.0],
+            ['G4', 1.5, ['C3', 'G3', 'E4']], ['A4', 0.5], ['G4', 1.0],
+            ['E4', 3.0, ['C3', 'G3', 'E4']],
+            ['D5', 2.0, ['G3', 'D4', 'F4']], ['D5', 1.0],
+            ['F5', 1.5, ['G3', 'B3', 'D4']], ['D5', 0.5], ['B4', 1.0],
+            ['C5', 3.0, ['C3', 'G3', 'E4']],
+            ['E5', 3.0, ['C3', 'G3', 'C5']],
+            ['C5', 1.0, ['G3', 'E4']], ['G4', 1.0], ['E4', 1.0],
+            ['G4', 1.5, ['G3', 'B3', 'F4']], ['F4', 0.5], ['D4', 1.0],
+            ['C4', 3.5, ['C3', 'G3', 'E4']]
+        ];
+
+        const musicState = {
+            started: false,
+            muted: false,
+            audioEl: null,
+            ctx: null,
+            masterGain: null,
+            dryFilter: null,
+            delayNode: null,
+            schedulerId: null,
+            stepIndex: 0,
+            nextNoteTime: 0
+        };
+
+        function initMusicBoxGraph() {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return false;
+            const ctx = new AudioCtx();
+            const masterGain = ctx.createGain();
+            masterGain.gain.value = 0.24;
+            masterGain.connect(ctx.destination);
+
+            const dryFilter = ctx.createBiquadFilter();
+            dryFilter.type = 'lowpass';
+            dryFilter.frequency.value = 2100;
+            dryFilter.connect(masterGain);
+
+            const delay = ctx.createDelay(1.0);
+            delay.delayTime.value = 0.34;
+            const feedback = ctx.createGain();
+            feedback.gain.value = 0.24;
+            const echoFilter = ctx.createBiquadFilter();
+            echoFilter.type = 'lowpass';
+            echoFilter.frequency.value = 1350;
+            const echoGain = ctx.createGain();
+            echoGain.gain.value = 0.28;
+
+            delay.connect(feedback);
+            feedback.connect(echoFilter);
+            echoFilter.connect(delay);
+            delay.connect(echoGain);
+            echoGain.connect(masterGain);
+
+            musicState.ctx = ctx;
+            musicState.masterGain = masterGain;
+            musicState.dryFilter = dryFilter;
+            musicState.delayNode = delay;
+            return true;
+        }
+
+        function triggerMusicBoxTone(freq, startTime, duration, peakGain, isBass = false) {
+            const { ctx, dryFilter, delayNode } = musicState;
+            if (!ctx || !freq) return;
+
+            const oscMain = ctx.createOscillator();
+            const oscOver = ctx.createOscillator();
+            const noteGain = ctx.createGain();
+
+            oscMain.type = 'sine';
+            oscMain.frequency.setValueAtTime(freq, startTime);
+            oscOver.type = 'triangle';
+            oscOver.frequency.setValueAtTime(isBass ? freq : freq * 2, startTime);
+
+            const overGain = ctx.createGain();
+            overGain.gain.value = isBass ? 0.14 : 0.12;
+
+            noteGain.gain.setValueAtTime(0.0001, startTime);
+            noteGain.gain.linearRampToValueAtTime(peakGain, startTime + 0.02);
+            noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+            oscMain.connect(noteGain);
+            oscOver.connect(overGain);
+            overGain.connect(noteGain);
+            noteGain.connect(dryFilter);
+            if (!isBass) noteGain.connect(delayNode);
+
+            oscMain.start(startTime);
+            oscOver.start(startTime);
+            oscMain.stop(startTime + duration + 0.05);
+            oscOver.stop(startTime + duration + 0.05);
+        }
+
+        function scheduleMusicBox() {
+            if (!musicState.ctx || musicState.muted) return;
+            const beatSec = 0.54;
+            if (musicState.nextNoteTime < musicState.ctx.currentTime) {
+                musicState.nextNoteTime = musicState.ctx.currentTime + 0.05;
+            }
+            while (musicState.nextNoteTime < musicState.ctx.currentTime + 0.35) {
+                const [note, beats, chord] = MUSIC_SCORE[musicState.stepIndex];
+                const t = musicState.nextNoteTime;
+
+                if (NOTE_FREQ[note]) {
+                    triggerMusicBoxTone(NOTE_FREQ[note], t, Math.max(1.4, beats * beatSec * 1.1), 0.32, false);
+                }
+                if (chord) {
+                    chord.forEach((cn, ci) => {
+                        if (NOTE_FREQ[cn]) {
+                            triggerMusicBoxTone(NOTE_FREQ[cn], t + ci * 0.045, 2.3, 0.11, true);
+                        }
+                    });
+                }
+
+                musicState.nextNoteTime += beats * beatSec;
+                musicState.stepIndex = (musicState.stepIndex + 1) % MUSIC_SCORE.length;
+            }
+        }
+
+        function startMusic() {
+            if (musicState.started) return;
+            musicState.started = true;
+            musicToggleBtn.classList.add('visible');
+
+            if (CUSTOM_MUSIC_URL) {
+                const audio = new Audio(CUSTOM_MUSIC_URL);
+                audio.loop = true;
+                audio.volume = 0.65;
+                audio.play().catch(() => {});
+                musicState.audioEl = audio;
+                return;
+            }
+
+            if (initMusicBoxGraph()) {
+                if (musicState.ctx.state === 'suspended') {
+                    musicState.ctx.resume();
+                }
+                musicState.nextNoteTime = musicState.ctx.currentTime + 0.08;
+                scheduleMusicBox();
+                musicState.schedulerId = setInterval(scheduleMusicBox, 120);
+            }
+        }
+
+        function toggleMusic() {
+            musicState.muted = !musicState.muted;
+            musicToggleBtn.textContent = musicState.muted ? '🔇' : '🔊';
+
+            if (musicState.audioEl) {
+                if (musicState.muted) musicState.audioEl.pause();
+                else musicState.audioEl.play().catch(() => {});
+                return;
+            }
+
+            if (musicState.ctx && musicState.masterGain) {
+                const now = musicState.ctx.currentTime;
+                musicState.masterGain.gain.cancelScheduledValues(now);
+                musicState.masterGain.gain.setTargetAtTime(musicState.muted ? 0.0001 : 0.24, now, 0.08);
+                if (!musicState.muted) {
+                    if (musicState.ctx.state === 'suspended') musicState.ctx.resume();
+                    musicState.nextNoteTime = now + 0.08;
+                    scheduleMusicBox();
+                }
+            }
+        }
+
+        // ==========================================
+        // 4. PHONG BÌ -> LỜI CHÚC -> BUNG RA -> CÂY THÔNG & ẢNH LƠ LỬNG
         // ==========================================
         let typeTimer = null;
         let autoBurstTimer = null;
@@ -1135,6 +1336,7 @@
         function openEnvelopeAndWriteLetter() {
             if (envelopeOpened) return;
             envelopeOpened = true;
+            startMusic();
             envelopeStage.classList.add('opened');
 
             setTimeout(() => {
@@ -1239,6 +1441,7 @@
                 }
             });
 
+            musicToggleBtn.addEventListener('click', toggleMusic);
             reopenLetterBtn.addEventListener('click', reopenLetterModal);
             closeLetterBtn.addEventListener('click', closeReopenedLetter);
             greetingOverlay.addEventListener('click', e => {
