@@ -110,7 +110,7 @@
             filter: drop-shadow(0 0 24px rgba(252, 238, 167, 0.45));
         }
 
-        /* Greeting Card Overlay */
+        /* Greeting Card & Envelope Overlay */
         #greeting-overlay {
             position: fixed;
             inset: 0;
@@ -119,8 +119,8 @@
             align-items: center;
             justify-content: center;
             padding: 20px;
-            background: radial-gradient(circle at center, rgba(5, 13, 26, 0.42), rgba(5, 13, 26, 0.78));
-            backdrop-filter: blur(5px);
+            background: radial-gradient(circle at center, rgba(5, 13, 26, 0.42), rgba(5, 13, 26, 0.8));
+            backdrop-filter: blur(6px);
             opacity: 1;
             transition: opacity 0.8s ease, visibility 0.8s ease;
         }
@@ -131,43 +131,194 @@
             pointer-events: none;
         }
 
+        /* Envelope Stage */
+        .envelope-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            cursor: pointer;
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+
+        .envelope-stage.hidden {
+            display: none;
+        }
+
+        .envelope-stage.fade-out {
+            opacity: 0;
+            transform: translateY(-14px) scale(0.95);
+        }
+
+        .envelope-wrap {
+            position: relative;
+            width: min(320px, 84vw);
+            height: 205px;
+            perspective: 1000px;
+            animation: floatEnvelope 3.2s ease-in-out infinite;
+            filter: drop-shadow(0 20px 42px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 28px rgba(212, 175, 55, 0.25));
+        }
+
+        @keyframes floatEnvelope {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .envelope-back {
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            background: linear-gradient(155deg, #5b1020, #2c0711);
+            border: 1px solid rgba(252, 238, 167, 0.45);
+        }
+
+        .envelope-letter-peek {
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            top: 14px;
+            bottom: 14px;
+            border-radius: 10px;
+            background: linear-gradient(180deg, #fffdf6, #f4e6c1);
+            border: 1px solid rgba(212, 175, 55, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b4710;
+            font-family: 'Cinzel', Georgia, serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .envelope-front {
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            background:
+                linear-gradient(135deg, rgba(122, 20, 42, 0.96) 50%, transparent 50.5%),
+                linear-gradient(225deg, rgba(102, 15, 34, 0.96) 50%, transparent 50.5%),
+                linear-gradient(180deg, #681124, #3d0916);
+            border: 1px solid rgba(252, 238, 167, 0.5);
+            clip-path: polygon(0 28%, 50% 62%, 100% 28%, 100% 100%, 0 100%);
+            z-index: 3;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background: linear-gradient(180deg, #871830, #540d1c);
+            border-top: 1px solid rgba(252, 238, 167, 0.55);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 4;
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+        }
+
+        .envelope-seal {
+            position: absolute;
+            left: 50%;
+            top: 56%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #fff2b2, #d4af37 70%, #9b7719);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 18px rgba(252, 238, 167, 0.5);
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+            z-index: 5;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .envelope-stage.opened .envelope-flap {
+            transform: rotateX(175deg);
+            z-index: 1;
+        }
+
+        .envelope-stage.opened .envelope-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.6);
+        }
+
+        .envelope-stage.opened .envelope-letter-peek {
+            transform: translateY(-54px);
+        }
+
+        .envelope-label {
+            text-align: center;
+        }
+
+        .envelope-recipient {
+            font-family: 'Cinzel', Georgia, serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 0.08em;
+            text-shadow: 0 0 16px rgba(252, 238, 167, 0.4);
+            margin-bottom: 6px;
+        }
+
+        .envelope-prompt {
+            font-size: 13px;
+            color: rgba(252, 238, 167, 0.78);
+            letter-spacing: 0.04em;
+            animation: pulseText 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.65; }
+            50% { opacity: 1; }
+        }
+
+        /* Letter Card */
         .greeting-card {
             width: 100%;
             max-width: 520px;
-            background: linear-gradient(160deg, rgba(14, 24, 42, 0.88), rgba(7, 13, 26, 0.94));
-            border: 1px solid rgba(212, 175, 55, 0.45);
+            background: linear-gradient(160deg, rgba(14, 24, 42, 0.9), rgba(7, 13, 26, 0.96));
+            border: 1px solid rgba(212, 175, 55, 0.48);
             border-radius: 24px;
-            padding: 36px 30px 30px;
+            padding: 32px 30px 28px;
             text-align: center;
             box-shadow:
-                0 24px 60px rgba(0, 0, 0, 0.65),
-                0 0 40px rgba(212, 175, 55, 0.14),
+                0 24px 60px rgba(0, 0, 0, 0.68),
+                0 0 42px rgba(212, 175, 55, 0.16),
                 inset 0 1px 0 rgba(255, 255, 255, 0.1);
             transform: translateY(0) scale(1);
-            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+        }
+
+        .greeting-card.hidden {
+            display: none;
         }
 
         #greeting-overlay.hidden .greeting-card {
             transform: translateY(16px) scale(0.95);
         }
 
-        .card-emblem {
-            font-size: 32px;
-            margin-bottom: 10px;
-            filter: drop-shadow(0 0 12px rgba(252, 238, 167, 0.55));
-        }
-
-        .card-eyebrow {
+        .card-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
             font-size: 11px;
-            letter-spacing: 3px;
+            letter-spacing: 2px;
             text-transform: uppercase;
-            color: var(--gold-accent);
-            margin-bottom: 8px;
+            color: rgba(212, 175, 55, 0.85);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+            padding-bottom: 12px;
+            margin-bottom: 18px;
         }
 
         .card-title {
             font-family: 'Cinzel', Georgia, serif;
-            font-size: clamp(1.5rem, 3.5vw, 2.15rem);
+            font-size: clamp(1.55rem, 3.6vw, 2.2rem);
             font-weight: 700;
             margin: 0 0 18px;
             background: linear-gradient(to bottom, #ffffff, #f0c96b);
@@ -178,11 +329,29 @@
         .card-message {
             color: #e2e8f0;
             font-size: 1.03rem;
-            line-height: 1.75;
+            line-height: 1.78;
             min-height: 88px;
             margin: 0 auto 14px;
             max-width: 430px;
             white-space: pre-line;
+        }
+
+        .card-signature {
+            font-family: 'Cinzel', Georgia, serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--gold);
+            text-align: right;
+            max-width: 430px;
+            margin: 8px auto 18px;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .card-signature.visible {
+            opacity: 1;
+            transform: translateY(0);
         }
 
         .cursor-blink {
@@ -202,9 +371,67 @@
         }
 
         .card-subhint {
-            color: rgba(252, 238, 167, 0.6);
+            color: rgba(252, 238, 167, 0.62);
             font-size: 12px;
             letter-spacing: 0.04em;
+        }
+
+        .close-letter-btn {
+            display: none;
+            margin: 4px auto 0;
+            padding: 8px 22px;
+            border-radius: 999px;
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            background: rgba(212, 175, 55, 0.14);
+            color: var(--gold);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .close-letter-btn:hover {
+            background: rgba(212, 175, 55, 0.28);
+        }
+
+        .close-letter-btn.visible {
+            display: inline-block;
+        }
+
+        /* Corner Reopen Letter Button */
+        .reopen-letter-btn {
+            position: fixed;
+            top: 22px;
+            right: 22px;
+            z-index: 25;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(212, 175, 55, 0.42);
+            background: rgba(8, 15, 29, 0.68);
+            color: var(--gold);
+            font-size: 19px;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.85);
+            transition: opacity 0.4s ease, transform 0.25s ease, background 0.2s ease;
+        }
+
+        .reopen-letter-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+
+        .reopen-letter-btn:hover {
+            background: rgba(212, 175, 55, 0.24);
+            transform: scale(1.08);
         }
 
         /* Subtle Bottom Interaction Hint */
@@ -267,14 +494,34 @@
 
     <div class="bottom-hint" id="bottom-hint">Nhấn vào ảnh bất kỳ để phóng to • Kéo để xoay</div>
 
-    <!-- Greeting Card -->
+    <button class="reopen-letter-btn" id="btn-reopen-letter" title="Đọc lại lời chúc" aria-label="Đọc lại lời chúc">💌</button>
+
+    <!-- Envelope & Letter Overlay -->
     <div id="greeting-overlay" role="dialog" aria-modal="true" aria-labelledby="greeting-title">
-        <div class="greeting-card">
-            <div class="card-emblem" aria-hidden="true">🎄</div>
-            <div class="card-eyebrow" id="greeting-eyebrow">Season's Greetings</div>
+        <div class="envelope-stage" id="envelope-stage" tabindex="0" role="button" aria-label="Mở phong bì lời chúc">
+            <div class="envelope-wrap">
+                <div class="envelope-back"></div>
+                <div class="envelope-letter-peek">MERRY CHRISTMAS</div>
+                <div class="envelope-front"></div>
+                <div class="envelope-flap"></div>
+                <div class="envelope-seal" aria-hidden="true">💌</div>
+            </div>
+            <div class="envelope-label">
+                <div class="envelope-recipient" id="envelope-recipient">Gửi Hồng Ngọc</div>
+                <div class="envelope-prompt">Chạm vào phong bì để mở thư ✨</div>
+            </div>
+        </div>
+
+        <div class="greeting-card hidden" id="greeting-card">
+            <div class="card-header-row">
+                <span id="greeting-eyebrow">Gửi Hồng Ngọc</span>
+                <span id="greeting-date">24.12.2026</span>
+            </div>
             <h2 class="card-title" id="greeting-title">Merry Christmas</h2>
             <p class="card-message" id="greeting-text"></p>
-            <div class="card-subhint" id="greeting-subhint">Đang gửi lời chúc...</div>
+            <div class="card-signature" id="greeting-signature">— Dũng</div>
+            <div class="card-subhint" id="greeting-subhint">Đang viết lời chúc...</div>
+            <button class="close-letter-btn" id="btn-close-letter">Đóng thư</button>
         </div>
     </div>
 
@@ -286,12 +533,14 @@
         import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
         // ==========================================
-        // 1. TÙY CHỈNH LỜI CHÚC & DANH SÁCH ẢNH
+        // 1. TÙY CHỈNH LỜI CHÚC, CHỮ KÝ & DANH SÁCH ẢNH
         // ==========================================
         const GREETING = {
-            eyebrow: 'Gửi Ngọc • Giáng Sinh 2026',
+            recipient: 'Gửi Hồng Ngọc',
+            date: '24.12.2026',
             title: 'Merry Christmas',
-            message: 'Chúc Ngọc một mùa Giáng Sinh thật ấm áp, bình an và luôn rạng rỡ nụ cười.\nMong những khoảnh khắc đẹp nhất sẽ luôn ở bên bạn!'
+            message: 'Chúc Ngọc một mùa Giáng Sinh thật ấm áp, bình an và luôn rạng rỡ nụ cười.\nMong những khoảnh khắc đẹp nhất sẽ luôn ở bên bạn!',
+            signature: '— Dũng'
         };
 
         const PHOTO_PATHS = [
@@ -348,8 +597,13 @@
         let snowSystem;
 
         const greetingOverlay = document.getElementById('greeting-overlay');
+        const envelopeStage = document.getElementById('envelope-stage');
+        const greetingCard = document.getElementById('greeting-card');
         const greetingTextEl = document.getElementById('greeting-text');
+        const greetingSignatureEl = document.getElementById('greeting-signature');
         const greetingSubhintEl = document.getElementById('greeting-subhint');
+        const closeLetterBtn = document.getElementById('btn-close-letter');
+        const reopenLetterBtn = document.getElementById('btn-reopen-letter');
         const bottomHintEl = document.getElementById('bottom-hint');
         const canvasContainer = document.getElementById('canvas-container');
 
@@ -856,18 +1110,56 @@
         }
 
         // ==========================================
-        // 3. LỜI CHÚC TỰ ĐỘNG -> BUNG RA -> GHÉP CÂY THÔNG
+        // 3. PHONG BÌ -> LỜI CHÚC -> BUNG RA -> CÂY THÔNG & ẢNH LƠ LỬNG
         // ==========================================
-        function playGreetingThenBurst() {
-            STATE.phase = 'GREETING';
-            document.getElementById('greeting-eyebrow').textContent = GREETING.eyebrow;
+        let typeTimer = null;
+        let autoBurstTimer = null;
+        let envelopeOpened = false;
+
+        function populateLetterHeader() {
+            document.getElementById('envelope-recipient').textContent = GREETING.recipient;
+            document.getElementById('greeting-eyebrow').textContent = GREETING.recipient;
+            document.getElementById('greeting-date').textContent = GREETING.date;
             document.getElementById('greeting-title').textContent = GREETING.title;
+            greetingSignatureEl.textContent = GREETING.signature;
+        }
+
+        function showEnvelopeIntro() {
+            STATE.phase = 'GREETING';
+            populateLetterHeader();
+            envelopeStage.classList.remove('hidden', 'opened', 'fade-out');
+            greetingCard.classList.add('hidden');
+            greetingOverlay.classList.remove('hidden');
+        }
+
+        function openEnvelopeAndWriteLetter() {
+            if (envelopeOpened) return;
+            envelopeOpened = true;
+            envelopeStage.classList.add('opened');
+
+            setTimeout(() => {
+                envelopeStage.classList.add('fade-out');
+                setTimeout(() => {
+                    envelopeStage.classList.add('hidden');
+                    greetingCard.classList.remove('hidden');
+                    playGreetingThenBurst();
+                }, 380);
+            }, 620);
+        }
+
+        function playGreetingThenBurst() {
+            clearInterval(typeTimer);
+            clearTimeout(autoBurstTimer);
+            closeLetterBtn.classList.remove('visible');
+            greetingSignatureEl.classList.remove('visible');
+            greetingSubhintEl.style.display = '';
+            greetingSubhintEl.textContent = 'Đang gửi lời chúc...';
 
             const text = GREETING.message;
             let idx = 0;
             greetingTextEl.innerHTML = '<span class="cursor-blink"></span>';
 
-            const typeTimer = setInterval(() => {
+            typeTimer = setInterval(() => {
                 idx++;
                 greetingTextEl.textContent = text.slice(0, idx);
                 const cursor = document.createElement('span');
@@ -876,8 +1168,10 @@
 
                 if (idx >= text.length) {
                     clearInterval(typeTimer);
+                    greetingTextEl.textContent = text;
+                    greetingSignatureEl.classList.add('visible');
                     greetingSubhintEl.textContent = 'Chuẩn bị mở kỷ niệm...';
-                    setTimeout(startBurstPhase, CONFIG.timings.afterGreetingMs);
+                    autoBurstTimer = setTimeout(startBurstPhase, CONFIG.timings.afterGreetingMs);
                 }
             }, CONFIG.timings.typeCharMs);
         }
@@ -889,8 +1183,29 @@
             STATE.burstElapsed = 0;
         }
 
+        function reopenLetterModal() {
+            if (STATE.phase !== 'TREE_FLOAT') return;
+            clearInterval(typeTimer);
+            clearTimeout(autoBurstTimer);
+            populateLetterHeader();
+            envelopeStage.classList.add('hidden');
+            greetingCard.classList.remove('hidden');
+            greetingTextEl.textContent = GREETING.message;
+            greetingSignatureEl.classList.add('visible');
+            greetingSubhintEl.style.display = 'none';
+            closeLetterBtn.classList.add('visible');
+            greetingOverlay.classList.remove('hidden');
+        }
+
+        function closeReopenedLetter() {
+            if (STATE.phase !== 'TREE_FLOAT') return;
+            greetingOverlay.classList.add('hidden');
+        }
+
         function updateBottomHint() {
-            if (STATE.phase !== 'TREE_FLOAT') {
+            const ready = STATE.phase === 'TREE_FLOAT';
+            reopenLetterBtn.classList.toggle('visible', ready);
+            if (!ready) {
                 bottomHintEl.classList.remove('visible');
                 return;
             }
@@ -916,6 +1231,22 @@
         }
 
         function setupEvents() {
+            envelopeStage.addEventListener('click', openEnvelopeAndWriteLetter);
+            envelopeStage.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openEnvelopeAndWriteLetter();
+                }
+            });
+
+            reopenLetterBtn.addEventListener('click', reopenLetterModal);
+            closeLetterBtn.addEventListener('click', closeReopenedLetter);
+            greetingOverlay.addEventListener('click', e => {
+                if (e.target === greetingOverlay && STATE.phase === 'TREE_FLOAT') {
+                    closeReopenedLetter();
+                }
+            });
+
             window.addEventListener('resize', () => {
                 camera.aspect = window.innerWidth / window.innerHeight;
                 camera.position.z = getResponsiveCameraZ();
@@ -925,14 +1256,18 @@
             });
 
             window.addEventListener('keydown', e => {
-                if (e.key === 'Escape' && STATE.zoomedPhoto) {
-                    STATE.zoomedPhoto = null;
-                    updateBottomHint();
+                if (e.key === 'Escape') {
+                    if (STATE.phase === 'TREE_FLOAT' && !greetingOverlay.classList.contains('hidden')) {
+                        closeReopenedLetter();
+                    } else if (STATE.zoomedPhoto) {
+                        STATE.zoomedPhoto = null;
+                        updateBottomHint();
+                    }
                 }
             });
 
             canvasContainer.addEventListener('pointerdown', e => {
-                if (STATE.phase === 'GREETING') return;
+                if (STATE.phase === 'GREETING' || !greetingOverlay.classList.contains('hidden')) return;
                 STATE.drag.active = true;
                 STATE.drag.moved = false;
                 STATE.drag.startX = e.clientX;
@@ -1020,7 +1355,7 @@
             loader.style.opacity = 0;
             setTimeout(() => loader.remove(), 800);
 
-            playGreetingThenBurst();
+            showEnvelopeIntro();
             animate();
         }
 
