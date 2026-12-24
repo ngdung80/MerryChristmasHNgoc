@@ -466,6 +466,73 @@
             opacity: 1;
         }
 
+        /* Golden Stardust Cursor/Touch Trail */
+        #trail-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 55;
+        }
+
+        /* Star Secret Toast */
+        .secret-toast {
+            position: fixed;
+            bottom: 64px;
+            left: 50%;
+            transform: translate(-50%, 14px) scale(0.96);
+            z-index: 35;
+            width: min(430px, calc(100vw - 32px));
+            padding: 18px 20px 16px;
+            border-radius: 18px;
+            background: linear-gradient(155deg, rgba(16, 26, 46, 0.92), rgba(7, 13, 26, 0.96));
+            border: 1px solid rgba(252, 238, 167, 0.52);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), 0 0 32px rgba(212, 175, 55, 0.24);
+            backdrop-filter: blur(10px);
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .secret-toast.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, 0) scale(1);
+        }
+
+        .secret-toast-close {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            background: transparent;
+            border: none;
+            color: rgba(252, 238, 167, 0.65);
+            font-size: 14px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .secret-toast-close:hover {
+            color: var(--gold);
+        }
+
+        .secret-toast-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 6px;
+        }
+
+        .secret-toast-body {
+            color: #e2e8f0;
+            font-size: 0.92rem;
+            line-height: 1.6;
+            margin: 0;
+        }
+
         @media (max-width: 600px) {
             .greeting-card {
                 padding: 28px 20px 24px;
@@ -473,6 +540,10 @@
             .bottom-hint {
                 font-size: 11px;
                 bottom: 14px;
+            }
+            .secret-toast {
+                bottom: 54px;
+                padding: 15px 16px 14px;
             }
         }
     </style>
@@ -494,12 +565,19 @@
     </div>
 
     <div id="canvas-container"></div>
+    <canvas id="trail-canvas"></canvas>
 
     <div id="ui-layer">
         <h1>Merry Christmas</h1>
     </div>
 
-    <div class="bottom-hint" id="bottom-hint">Nhấn vào ảnh bất kỳ để phóng to • Kéo để xoay</div>
+    <div class="secret-toast" id="secret-toast" role="status" aria-live="polite">
+        <button class="secret-toast-close" id="btn-close-secret" aria-label="Đóng lời nhắn">✕</button>
+        <div class="secret-toast-title" id="secret-title">✨ Điều ước dưới Ngôi Sao</div>
+        <p class="secret-toast-body" id="secret-message"></p>
+    </div>
+
+    <div class="bottom-hint" id="bottom-hint">Nhấn ảnh để phóng to • Chạm ngôi sao ✨ • Kéo để xoay</div>
 
     <button class="top-icon-btn music-toggle-btn" id="btn-music-toggle" title="Bật/tắt nhạc" aria-label="Bật hoặc tắt nhạc">🔊</button>
     <button class="top-icon-btn reopen-letter-btn" id="btn-reopen-letter" title="Đọc lại lời chúc" aria-label="Đọc lại lời chúc">💌</button>
@@ -554,6 +632,11 @@
         // Music: "Jingle Bells Calm" by Kevin MacLeod (incompetech.com) - CC BY 4.0
         const CUSTOM_MUSIC_URL = './audio.mp3';
 
+        const SECRET_WISH = {
+            title: '✨ Điều ước dưới Ngôi Sao',
+            message: 'Mong năm mới sắp tới sẽ thật dịu dàng với HNgọc, mọi dự định đều suôn sẻ và luôn gặp thật nhiều niềm vui!'
+        };
+
         const PHOTO_PATHS = [
             './img/photo_01.jpg', './img/photo_02.jpg', './img/photo_03.jpg', './img/photo_04.jpg',
             './img/photo_05.jpg', './img/photo_06.jpg', './img/photo_07.jpg', './img/photo_08.jpg',
@@ -590,6 +673,7 @@
         const STATE = {
             phase: 'GREETING',
             burstElapsed: 0,
+            starHeartTimer: 0,
             zoomedPhoto: null,
             rotation: { x: 0, y: 0 },
             drag: { active: false, startX: 0, startY: 0, lastX: 0, lastY: 0, moved: false }
@@ -604,6 +688,12 @@
         const particleSystem = [];
         const photoMeshes = [];
         const photoMeshGroup = new THREE.Group();
+        const heartParticles = [];
+        let starMesh = null;
+        let starHitTarget = null;
+        let fireworkPoints = null;
+        let fireworkVelocities = null;
+        let fireworkLife = 0;
         let caneTexture;
         let snowSystem;
 
@@ -617,7 +707,11 @@
         const reopenLetterBtn = document.getElementById('btn-reopen-letter');
         const musicToggleBtn = document.getElementById('btn-music-toggle');
         const bottomHintEl = document.getElementById('bottom-hint');
+        const secretToastEl = document.getElementById('secret-toast');
+        const closeSecretBtn = document.getElementById('btn-close-secret');
         const canvasContainer = document.getElementById('canvas-container');
+        const trailCanvas = document.getElementById('trail-canvas');
+        const trailCtx = trailCanvas.getContext('2d');
 
         // ==========================================
         // 2. KHỞI TẠO CẢNH 3D (THEO BẢN 2)
@@ -1035,8 +1129,176 @@
             });
             const star = new THREE.Mesh(starGeo, starMat);
             star.position.set(0, CONFIG.particles.treeHeight / 2 + 1.2, 0);
+            star.userData.isStarHit = true;
+
+            const hitGeo = new THREE.SphereGeometry(2.35, 12, 12);
+            const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+            starHitTarget = new THREE.Mesh(hitGeo, hitMat);
+            starHitTarget.userData.isStarHit = true;
+            star.add(starHitTarget);
+
+            starMesh = star;
             mainGroup.add(star);
             mainGroup.add(photoMeshGroup);
+        }
+
+        function createHeartSystem() {
+            const heartShape = new THREE.Shape();
+            heartShape.moveTo(0, 0);
+            heartShape.bezierCurveTo(0, -0.3, -0.6, -0.3, -0.6, 0);
+            heartShape.bezierCurveTo(-0.6, 0.3, 0, 0.6, 0, 1);
+            heartShape.bezierCurveTo(0, 0.6, 0.6, 0.3, 0.6, 0);
+            heartShape.bezierCurveTo(0.6, -0.3, 0, -0.3, 0, 0);
+
+            const heartGeo = new THREE.ExtrudeGeometry(heartShape, {
+                depth: 0.2,
+                bevelEnabled: true,
+                bevelThickness: 0.05,
+                bevelSize: 0.05,
+                bevelSegments: 3
+            });
+            heartGeo.center();
+
+            for (let i = 0; i < 14; i++) {
+                const mat = new THREE.MeshStandardMaterial({
+                    color: 0xff2a85,
+                    emissive: 0xff0066,
+                    emissiveIntensity: 0.85,
+                    metalness: 0.3,
+                    roughness: 0.2,
+                    transparent: true,
+                    opacity: 0
+                });
+                const heart = new THREE.Mesh(heartGeo, mat);
+                heart.scale.set(0, 0, 0);
+                heart.userData = {
+                    baseAngle: (i / 14) * Math.PI * 2,
+                    baseRadius: 5.5 + Math.random() * 4.2,
+                    speed: 0.65 + Math.random() * 0.45,
+                    floatOffset: Math.random() * Math.PI * 2
+                };
+                scene.add(heart);
+                heartParticles.push(heart);
+            }
+        }
+
+        function updateHeartParticles(dt) {
+            if (STATE.starHeartTimer > 0) STATE.starHeartTimer = Math.max(0, STATE.starHeartTimer - dt);
+            const active = STATE.starHeartTimer > 0;
+            const targetScale = active ? 1.15 : 0;
+            const targetOpacity = active ? 1 : 0;
+
+            heartParticles.forEach(heart => {
+                const nextScale = THREE.MathUtils.lerp(heart.scale.x, targetScale, 4 * dt);
+                heart.scale.set(nextScale, nextScale, nextScale);
+                heart.material.opacity = THREE.MathUtils.lerp(heart.material.opacity, targetOpacity, 3.2 * dt);
+
+                if (heart.material.opacity > 0.02) {
+                    const t = clock.elapsedTime * heart.userData.speed;
+                    const angle = heart.userData.baseAngle + t;
+                    const radius = heart.userData.baseRadius + Math.sin(t * 2) * 0.8;
+                    const height = Math.sin(t + heart.userData.floatOffset) * 5.2 + 2;
+                    heart.position.set(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
+                    heart.rotation.y = -angle;
+                    heart.rotation.z = Math.sin(t * 3) * 0.2;
+                }
+            });
+        }
+
+        function createStarFireworks() {
+            const count = 96;
+            const geo = new THREE.BufferGeometry();
+            const positions = new Float32Array(count * 3);
+            const colors = new Float32Array(count * 3);
+            fireworkVelocities = new Float32Array(count * 3);
+
+            const palette = [
+                new THREE.Color(0xfff4b8),
+                new THREE.Color(0xffd24d),
+                new THREE.Color(0xff85b3),
+                new THREE.Color(0xffaa33)
+            ];
+
+            for (let i = 0; i < count; i++) {
+                const c = palette[i % palette.length];
+                colors[i * 3] = c.r;
+                colors[i * 3 + 1] = c.g;
+                colors[i * 3 + 2] = c.b;
+            }
+
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            const sparkCanvas = document.createElement('canvas');
+            sparkCanvas.width = 32;
+            sparkCanvas.height = 32;
+            const sctx = sparkCanvas.getContext('2d');
+            const grad = sctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+            grad.addColorStop(0, 'rgba(255,255,255,1)');
+            grad.addColorStop(0.4, 'rgba(255,230,150,0.85)');
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            sctx.fillStyle = grad;
+            sctx.fillRect(0, 0, 32, 32);
+
+            const mat = new THREE.PointsMaterial({
+                size: 0.72,
+                map: new THREE.CanvasTexture(sparkCanvas),
+                vertexColors: true,
+                transparent: true,
+                opacity: 0,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+
+            fireworkPoints = new THREE.Points(geo, mat);
+            fireworkPoints.visible = false;
+            mainGroup.add(fireworkPoints);
+        }
+
+        function spawnStarFireworks() {
+            if (!fireworkPoints) return;
+            const posAttr = fireworkPoints.geometry.attributes.position;
+            const arr = posAttr.array;
+            const originY = CONFIG.particles.treeHeight / 2 + 1.2;
+            const count = arr.length / 3;
+
+            for (let i = 0; i < count; i++) {
+                arr[i * 3] = 0;
+                arr[i * 3 + 1] = originY;
+                arr[i * 3 + 2] = 0;
+
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(2 * Math.random() - 1);
+                const speed = 6 + Math.random() * 10;
+                fireworkVelocities[i * 3] = speed * Math.sin(phi) * Math.cos(theta);
+                fireworkVelocities[i * 3 + 1] = speed * Math.cos(phi) + 3.5;
+                fireworkVelocities[i * 3 + 2] = speed * Math.sin(phi) * Math.sin(theta);
+            }
+            posAttr.needsUpdate = true;
+            fireworkLife = 2.4;
+            fireworkPoints.material.opacity = 1;
+            fireworkPoints.visible = true;
+        }
+
+        function updateStarFireworks(dt) {
+            if (!fireworkPoints || fireworkLife <= 0) return;
+            fireworkLife -= dt;
+            const posAttr = fireworkPoints.geometry.attributes.position;
+            const arr = posAttr.array;
+            const count = arr.length / 3;
+
+            for (let i = 0; i < count; i++) {
+                fireworkVelocities[i * 3] *= 0.985;
+                fireworkVelocities[i * 3 + 1] -= 5.2 * dt;
+                fireworkVelocities[i * 3 + 2] *= 0.985;
+
+                arr[i * 3] += fireworkVelocities[i * 3] * dt;
+                arr[i * 3 + 1] += fireworkVelocities[i * 3 + 1] * dt;
+                arr[i * 3 + 2] += fireworkVelocities[i * 3 + 2] * dt;
+            }
+            posAttr.needsUpdate = true;
+            fireworkPoints.material.opacity = Math.max(0, fireworkLife / 2.4);
+            if (fireworkLife <= 0) fireworkPoints.visible = false;
         }
 
         function createDust() {
@@ -1364,23 +1626,127 @@
             }
             bottomHintEl.textContent = STATE.zoomedPhoto
                 ? 'Nhấn vào màn hình hoặc ảnh để thu nhỏ'
-                : 'Nhấn vào ảnh bất kỳ để phóng to • Kéo để xoay';
+                : 'Nhấn ảnh để phóng to • Chạm ngôi sao ✨ • Kéo để xoay';
             bottomHintEl.classList.add('visible');
         }
 
-        function findHitPhoto(clientX, clientY) {
+        // ==========================================
+        // 5. NGÔI SAO BÍ MẬT & VỆT BỤI SAO THEO CON TRỎ
+        // ==========================================
+        let secretToastTimer = null;
+
+        function triggerStarSecret() {
+            if (STATE.zoomedPhoto) {
+                STATE.zoomedPhoto = null;
+                updateBottomHint();
+            }
+            spawnStarFireworks();
+            STATE.starHeartTimer = 7.5;
+            playBurstSound();
+
+            document.getElementById('secret-title').textContent = SECRET_WISH.title;
+            document.getElementById('secret-message').textContent = SECRET_WISH.message;
+            secretToastEl.classList.add('visible');
+
+            clearTimeout(secretToastTimer);
+            secretToastTimer = setTimeout(() => {
+                secretToastEl.classList.remove('visible');
+            }, 7800);
+        }
+
+        function findHitTarget(clientX, clientY) {
             pointer.x = (clientX / window.innerWidth) * 2 - 1;
             pointer.y = -(clientY / window.innerHeight) * 2 + 1;
             raycaster.setFromCamera(pointer, camera);
 
-            const hits = raycaster.intersectObjects(photoMeshes, true);
+            const targets = starHitTarget ? [...photoMeshes, starHitTarget] : photoMeshes;
+            const hits = raycaster.intersectObjects(targets, true);
             if (!hits.length) return null;
 
             let obj = hits[0].object;
+            if (obj === starHitTarget || obj.userData.isStarHit) {
+                return { kind: 'star' };
+            }
             while (obj && !obj.userData.isPhotoGroup) {
                 obj = obj.parent;
             }
-            return obj || null;
+            return obj ? { kind: 'photo', group: obj } : null;
+        }
+
+        const trailParticles = [];
+        const trailColors = ['#fff9db', '#ffd966', '#f7c548', '#ffeaa7'];
+        let lastTrailX = -999;
+        let lastTrailY = -999;
+
+        function resizeTrailCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            trailCanvas.width = Math.floor(window.innerWidth * dpr);
+            trailCanvas.height = Math.floor(window.innerHeight * dpr);
+            trailCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function spawnTrailSparkles(x, y, count = 2) {
+            for (let i = 0; i < count; i++) {
+                if (trailParticles.length >= 130) trailParticles.shift();
+                trailParticles.push({
+                    x: x + (Math.random() - 0.5) * 8,
+                    y: y + (Math.random() - 0.5) * 8,
+                    vx: (Math.random() - 0.5) * 1.1,
+                    vy: (Math.random() - 0.5) * 1.1 + 0.35,
+                    size: 2.2 + Math.random() * 3.4,
+                    life: 1,
+                    decay: 1.5 + Math.random() * 0.9,
+                    color: trailColors[Math.floor(Math.random() * trailColors.length)],
+                    isStar: Math.random() > 0.38
+                });
+            }
+        }
+
+        function drawFourPointStar(ctx, x, y, r) {
+            ctx.beginPath();
+            ctx.moveTo(x, y - r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.quadraticCurveTo(x, y, x, y + r);
+            ctx.quadraticCurveTo(x, y, x - r, y);
+            ctx.quadraticCurveTo(x, y, x, y - r);
+            ctx.fill();
+        }
+
+        function updateTrailCanvas(dt) {
+            if (!trailParticles.length) return;
+            trailCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            trailCtx.save();
+            trailCtx.globalCompositeOperation = 'lighter';
+
+            for (let i = trailParticles.length - 1; i >= 0; i--) {
+                const p = trailParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.65 * dt;
+                p.life -= p.decay * dt;
+
+                if (p.life <= 0) {
+                    trailParticles.splice(i, 1);
+                    continue;
+                }
+
+                trailCtx.globalAlpha = p.life * 0.9;
+                trailCtx.fillStyle = p.color;
+                trailCtx.shadowColor = '#ffd966';
+                trailCtx.shadowBlur = 8;
+
+                if (p.isStar) {
+                    drawFourPointStar(trailCtx, p.x, p.y, p.size * (0.6 + p.life * 0.6));
+                } else {
+                    trailCtx.beginPath();
+                    trailCtx.arc(p.x, p.y, p.size * 0.45 * p.life, 0, Math.PI * 2);
+                    trailCtx.fill();
+                }
+            }
+            trailCtx.restore();
+            if (!trailParticles.length) {
+                trailCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            }
         }
 
         function setupEvents() {
@@ -1395,6 +1761,7 @@
             musicToggleBtn.addEventListener('click', toggleMusic);
             reopenLetterBtn.addEventListener('click', reopenLetterModal);
             closeLetterBtn.addEventListener('click', closeReopenedLetter);
+            closeSecretBtn.addEventListener('click', () => secretToastEl.classList.remove('visible'));
             greetingOverlay.addEventListener('click', e => {
                 if (e.target === greetingOverlay && STATE.phase === 'TREE_FLOAT') {
                     closeReopenedLetter();
@@ -1407,6 +1774,7 @@
                 camera.updateProjectionMatrix();
                 renderer.setSize(window.innerWidth, window.innerHeight);
                 composer.setSize(window.innerWidth, window.innerHeight);
+                resizeTrailCanvas();
             });
 
             window.addEventListener('keydown', e => {
@@ -1421,6 +1789,7 @@
             });
 
             canvasContainer.addEventListener('pointerdown', e => {
+                spawnTrailSparkles(e.clientX, e.clientY, 5);
                 if (STATE.phase === 'GREETING' || !greetingOverlay.classList.contains('hidden')) return;
                 STATE.drag.active = true;
                 STATE.drag.moved = false;
@@ -1431,6 +1800,11 @@
             });
 
             window.addEventListener('pointermove', e => {
+                if (Math.hypot(e.clientX - lastTrailX, e.clientY - lastTrailY) >= 4) {
+                    lastTrailX = e.clientX;
+                    lastTrailY = e.clientY;
+                    spawnTrailSparkles(e.clientX, e.clientY, STATE.drag.active ? 3 : 2);
+                }
                 if (STATE.drag.active) {
                     const dx = e.clientX - STATE.drag.lastX;
                     const dy = e.clientY - STATE.drag.lastY;
@@ -1442,8 +1816,7 @@
                     STATE.rotation.y += dx * 0.006;
                     STATE.rotation.x = THREE.MathUtils.clamp(STATE.rotation.x + dy * 0.003, -0.45, 0.45);
                 } else if (STATE.phase === 'TREE_FLOAT') {
-                    const hovered = findHitPhoto(e.clientX, e.clientY);
-                    canvasContainer.classList.toggle('photo-hover', Boolean(hovered));
+                    canvasContainer.classList.toggle('photo-hover', Boolean(findHitTarget(e.clientX, e.clientY)));
                 }
             });
 
@@ -1454,9 +1827,13 @@
 
                 if (wasDrag || STATE.phase !== 'TREE_FLOAT') return;
 
-                const hitPhoto = findHitPhoto(e.clientX, e.clientY);
-                if (hitPhoto) {
-                    STATE.zoomedPhoto = STATE.zoomedPhoto === hitPhoto ? null : hitPhoto;
+                const hit = findHitTarget(e.clientX, e.clientY);
+                if (hit?.kind === 'star') {
+                    triggerStarSecret();
+                    return;
+                }
+                if (hit?.kind === 'photo') {
+                    STATE.zoomedPhoto = STATE.zoomedPhoto === hit.group ? null : hit.group;
                 } else if (STATE.zoomedPhoto) {
                     STATE.zoomedPhoto = null;
                 }
@@ -1486,20 +1863,32 @@
             mainGroup.rotation.x = STATE.rotation.x;
             mainGroup.updateMatrixWorld(true);
 
+            if (starMesh) {
+                starMesh.rotation.y += 0.65 * dt;
+                const pulse = 1 + Math.sin(clock.elapsedTime * 3.2) * 0.06;
+                starMesh.scale.setScalar(pulse);
+            }
+
             particleSystem.forEach(p => p.update(dt, STATE.phase, STATE.zoomedPhoto));
             updateSnow();
+            updateHeartParticles(dt);
+            updateStarFireworks(dt);
+            updateTrailCanvas(dt);
 
             composer.render();
         }
 
         async function init() {
             initThree();
+            resizeTrailCanvas();
             setupEnvironment();
             setupLights();
             createTextures();
             createParticles();
             createDust();
             createSnow();
+            createHeartSystem();
+            createStarFireworks();
             setupPostProcessing();
             setupEvents();
 
