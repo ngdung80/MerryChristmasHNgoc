@@ -43,6 +43,10 @@
             cursor: grabbing;
         }
 
+        #canvas-container.photo-hover {
+            cursor: pointer;
+        }
+
         /* Loading Screen */
         #loader {
             position: fixed;
@@ -79,7 +83,7 @@
             }
         }
 
-        /* Top Title Overlay */
+        /* Top Title */
         #ui-layer {
             position: fixed;
             top: 0;
@@ -90,13 +94,12 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 28px 16px 0;
-            transition: opacity 0.5s ease;
+            padding: 26px 16px 0;
         }
 
         h1 {
             font-family: 'Cinzel', 'Times New Roman', serif;
-            font-size: clamp(1.8rem, 4.5vw, 3.4rem);
+            font-size: clamp(1.85rem, 4.5vw, 3.4rem);
             font-weight: 600;
             margin: 0;
             letter-spacing: 5px;
@@ -105,15 +108,6 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             filter: drop-shadow(0 0 24px rgba(252, 238, 167, 0.45));
-        }
-
-        .subtitle-status {
-            margin-top: 8px;
-            color: rgba(252, 238, 167, 0.72);
-            font-size: 12px;
-            letter-spacing: 2.5px;
-            text-transform: uppercase;
-            transition: opacity 0.4s ease;
         }
 
         /* Greeting Card Overlay */
@@ -125,10 +119,10 @@
             align-items: center;
             justify-content: center;
             padding: 20px;
-            background: radial-gradient(circle at center, rgba(5, 13, 26, 0.45), rgba(5, 13, 26, 0.78));
+            background: radial-gradient(circle at center, rgba(5, 13, 26, 0.42), rgba(5, 13, 26, 0.78));
             backdrop-filter: blur(5px);
             opacity: 1;
-            transition: opacity 0.75s ease, visibility 0.75s ease;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
         }
 
         #greeting-overlay.hidden {
@@ -150,11 +144,11 @@
                 0 0 40px rgba(212, 175, 55, 0.14),
                 inset 0 1px 0 rgba(255, 255, 255, 0.1);
             transform: translateY(0) scale(1);
-            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         #greeting-overlay.hidden .greeting-card {
-            transform: translateY(16px) scale(0.96);
+            transform: translateY(16px) scale(0.95);
         }
 
         .card-emblem {
@@ -183,10 +177,10 @@
 
         .card-message {
             color: #e2e8f0;
-            font-size: 1.02rem;
+            font-size: 1.03rem;
             line-height: 1.75;
-            min-height: 84px;
-            margin: 0 auto 26px;
+            min-height: 88px;
+            margin: 0 auto 14px;
             max-width: 430px;
             white-space: pre-line;
         }
@@ -207,125 +201,44 @@
             }
         }
 
-        .start-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            padding: 13px 28px;
-            border-radius: 999px;
-            border: 1px solid rgba(252, 238, 167, 0.55);
-            background: linear-gradient(135deg, #d4af37, #f4d87c);
-            color: #09101d;
-            font-family: inherit;
-            font-size: 0.95rem;
-            font-weight: 700;
+        .card-subhint {
+            color: rgba(252, 238, 167, 0.6);
+            font-size: 12px;
             letter-spacing: 0.04em;
-            cursor: pointer;
-            box-shadow: 0 10px 28px rgba(212, 175, 55, 0.35);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .start-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 14px 34px rgba(212, 175, 55, 0.5);
-        }
-
-        .start-btn:active {
-            transform: translateY(0);
-        }
-
-        /* Bottom Control Bar */
-        .controls-bar {
+        /* Subtle Bottom Interaction Hint */
+        .bottom-hint {
             position: fixed;
-            bottom: 22px;
+            bottom: 20px;
             left: 50%;
             transform: translateX(-50%);
-            z-index: 20;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 8px;
-            max-width: calc(100vw - 24px);
-            padding: 8px 12px;
-            border-radius: 999px;
-            background: rgba(8, 15, 29, 0.65);
-            border: 1px solid rgba(212, 175, 55, 0.28);
-            backdrop-filter: blur(10px);
-            transition: opacity 0.4s ease, transform 0.4s ease;
-        }
-
-        .controls-bar.ui-hidden {
-            opacity: 0;
+            z-index: 15;
             pointer-events: none;
-            transform: translate(-50%, 14px);
-        }
-
-        .pill-btn {
-            background: transparent;
-            border: 1px solid rgba(212, 175, 55, 0.25);
-            color: #ebd594;
-            padding: 7px 14px;
+            padding: 7px 16px;
             border-radius: 999px;
-            font-family: inherit;
+            background: rgba(8, 15, 29, 0.55);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            color: rgba(252, 238, 167, 0.82);
             font-size: 12px;
-            font-weight: 600;
-            letter-spacing: 0.03em;
-            cursor: pointer;
-            transition: all 0.22s ease;
+            letter-spacing: 0.04em;
             white-space: nowrap;
-        }
-
-        .pill-btn:hover {
-            border-color: rgba(252, 238, 167, 0.7);
-            background: rgba(212, 175, 55, 0.16);
-        }
-
-        .pill-btn.active {
-            background: linear-gradient(135deg, #d4af37, #f4d87c);
-            color: #09101d;
-            border-color: transparent;
-        }
-
-        .toggle-ui-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 25;
-            background: rgba(8, 15, 29, 0.6);
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            color: #ebd594;
-            padding: 7px 12px;
-            border-radius: 999px;
-            font-family: inherit;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
             backdrop-filter: blur(8px);
-            transition: opacity 0.3s ease, background 0.2s ease;
+            opacity: 0;
+            transition: opacity 0.5s ease;
         }
 
-        .toggle-ui-btn:hover {
-            background: rgba(212, 175, 55, 0.22);
-        }
-
-        .ui-hidden {
-            opacity: 0 !important;
-            pointer-events: none !important;
+        .bottom-hint.visible {
+            opacity: 1;
         }
 
         @media (max-width: 600px) {
             .greeting-card {
                 padding: 28px 20px 24px;
             }
-            .controls-bar {
-                border-radius: 18px;
-                bottom: 14px;
-                padding: 8px;
-            }
-            .pill-btn {
-                padding: 6px 11px;
+            .bottom-hint {
                 font-size: 11px;
+                bottom: 14px;
             }
         }
     </style>
@@ -350,10 +263,9 @@
 
     <div id="ui-layer">
         <h1>Merry Christmas</h1>
-        <div class="subtitle-status" id="stage-label">Grand Luxury Tree</div>
     </div>
 
-    <button class="toggle-ui-btn" id="btn-toggle-ui" title="Ẩn/hiện điều khiển (H)">👁 Ẩn nút</button>
+    <div class="bottom-hint" id="bottom-hint">Nhấn vào ảnh bất kỳ để phóng to • Kéo để xoay</div>
 
     <!-- Greeting Card -->
     <div id="greeting-overlay" role="dialog" aria-modal="true" aria-labelledby="greeting-title">
@@ -362,21 +274,8 @@
             <div class="card-eyebrow" id="greeting-eyebrow">Season's Greetings</div>
             <h2 class="card-title" id="greeting-title">Merry Christmas</h2>
             <p class="card-message" id="greeting-text"></p>
-            <button class="start-btn" id="btn-start-show">
-                <span>Mở Kỷ Niệm</span>
-                <span aria-hidden="true">✨</span>
-            </button>
+            <div class="card-subhint" id="greeting-subhint">Đang gửi lời chúc...</div>
         </div>
-    </div>
-
-    <!-- Bottom Playback & Mode Controls -->
-    <div class="controls-bar" id="controls-bar">
-        <button class="pill-btn active" data-action="auto">✨ Tự động</button>
-        <button class="pill-btn" data-action="tree">🎄 Cây thông</button>
-        <button class="pill-btn" data-action="scatter">❄️ Bung ảnh</button>
-        <button class="pill-btn" data-action="next-photo">🖼 Xem ảnh</button>
-        <button class="pill-btn" data-action="heart">💖 Trái tim</button>
-        <button class="pill-btn" data-action="greeting">💌 Lời chúc</button>
     </div>
 
     <script type="module">
@@ -396,10 +295,13 @@
         };
 
         const PHOTO_PATHS = [
-            './img/a1.jpg',
-            './img/a2.jpg',
-            './img/a3.jpg',
-            './img/a4.jpg'
+            './img/photo_01.jpg', './img/photo_02.jpg', './img/photo_03.jpg', './img/photo_04.jpg',
+            './img/photo_05.jpg', './img/photo_06.jpg', './img/photo_07.jpg', './img/photo_08.jpg',
+            './img/photo_09.jpg', './img/photo_10.jpg', './img/photo_11.jpg', './img/photo_12.jpg',
+            './img/photo_13.jpg', './img/photo_14.jpg', './img/photo_15.jpg', './img/photo_16.jpg',
+            './img/photo_17.jpg', './img/photo_18.jpg', './img/photo_19.jpg', './img/photo_20.jpg',
+            './img/photo_21.jpg', './img/photo_22.jpg', './img/photo_23.jpg', './img/photo_24.jpg',
+            './img/photo_25.jpg', './img/photo_26.jpg', './img/photo_27.jpg', './img/photo_28.jpg'
         ];
 
         const CONFIG = {
@@ -416,34 +318,40 @@
                 snowCount: 1000,
                 treeHeight: 24,
                 treeRadius: 8
+            },
+            timings: {
+                typeCharMs: 28,
+                afterGreetingMs: 2200,
+                burstDurationSec: 3.6
             }
         };
 
+        // phase: 'GREETING' -> 'BURST' -> 'TREE_FLOAT'
         const STATE = {
-            mode: 'TREE',
-            autoPlay: false,
-            autoTimer: 0,
-            photoIndex: 0,
-            focusTarget: null,
-            heartActive: false,
+            phase: 'GREETING',
+            burstElapsed: 0,
+            zoomedPhoto: null,
             rotation: { x: 0, y: 0 },
-            drag: { active: false, lastX: 0, lastY: 0, velX: 0, velY: 0 }
+            drag: { active: false, startX: 0, startY: 0, lastX: 0, lastY: 0, moved: false }
         };
 
         let scene, camera, renderer, composer;
         let mainGroup;
         const clock = new THREE.Clock();
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+
         const particleSystem = [];
         const photoMeshes = [];
         const photoMeshGroup = new THREE.Group();
         let caneTexture;
         let snowSystem;
-        const heartParticles = [];
 
-        const stageLabel = document.getElementById('stage-label');
         const greetingOverlay = document.getElementById('greeting-overlay');
         const greetingTextEl = document.getElementById('greeting-text');
-        const controlsBar = document.getElementById('controls-bar');
+        const greetingSubhintEl = document.getElementById('greeting-subhint');
+        const bottomHintEl = document.getElementById('bottom-hint');
+        const canvasContainer = document.getElementById('canvas-container');
 
         // ==========================================
         // 2. KHỞI TẠO CẢNH 3D (THEO BẢN 2)
@@ -454,7 +362,6 @@
         }
 
         function initThree() {
-            const container = document.getElementById('canvas-container');
             scene = new THREE.Scene();
             scene.background = new THREE.Color(CONFIG.colors.bg);
             scene.fog = new THREE.FogExp2(CONFIG.colors.fog, 0.015);
@@ -467,7 +374,7 @@
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             renderer.toneMapping = THREE.ReinhardToneMapping;
             renderer.toneMappingExposure = 1.2;
-            container.appendChild(renderer.domElement);
+            canvasContainer.appendChild(renderer.domElement);
 
             mainGroup = new THREE.Group();
             scene.add(mainGroup);
@@ -508,8 +415,8 @@
                 0.4,
                 0.85
             );
-            bloomPass.threshold = 0.3;
-            bloomPass.strength = 0.22;
+            bloomPass.threshold = 0.35;
+            bloomPass.strength = 0.2;
             bloomPass.radius = 0.1;
 
             composer = new EffectComposer(renderer);
@@ -598,74 +505,6 @@
             snowSystem.geometry.attributes.position.needsUpdate = true;
         }
 
-        function createHeartSystem() {
-            const heartShape = new THREE.Shape();
-            heartShape.moveTo(0, 0);
-            heartShape.bezierCurveTo(0, -0.3, -0.6, -0.3, -0.6, 0);
-            heartShape.bezierCurveTo(-0.6, 0.3, 0, 0.6, 0, 1);
-            heartShape.bezierCurveTo(0, 0.6, 0.6, 0.3, 0.6, 0);
-            heartShape.bezierCurveTo(0.6, -0.3, 0, -0.3, 0, 0);
-
-            const heartGeo = new THREE.ExtrudeGeometry(heartShape, {
-                depth: 0.2,
-                bevelEnabled: true,
-                bevelThickness: 0.05,
-                bevelSize: 0.05,
-                bevelSegments: 3
-            });
-            heartGeo.center();
-
-            for (let i = 0; i < 16; i++) {
-                const mat = new THREE.MeshStandardMaterial({
-                    color: 0xff1493,
-                    emissive: 0xff0066,
-                    emissiveIntensity: 0.85,
-                    metalness: 0.3,
-                    roughness: 0.2,
-                    transparent: true,
-                    opacity: 0
-                });
-
-                const heart = new THREE.Mesh(heartGeo, mat);
-                heart.scale.set(0, 0, 0);
-                heart.userData = {
-                    baseAngle: (i / 16) * Math.PI * 2,
-                    baseRadius: 5.5 + Math.random() * 4.5,
-                    speed: 0.55 + Math.random() * 0.45,
-                    floatOffset: Math.random() * Math.PI * 2
-                };
-
-                scene.add(heart);
-                heartParticles.push(heart);
-            }
-        }
-
-        function updateHeartParticles(dt) {
-            const targetScale = STATE.heartActive ? 1.25 : 0;
-            const targetOpacity = STATE.heartActive ? 1 : 0;
-
-            heartParticles.forEach(heart => {
-                const nextScale = THREE.MathUtils.lerp(heart.scale.x, targetScale, 4 * dt);
-                heart.scale.set(nextScale, nextScale, nextScale);
-                heart.material.opacity = THREE.MathUtils.lerp(heart.material.opacity, targetOpacity, 3 * dt);
-
-                if (heart.material.opacity > 0.02) {
-                    const t = clock.elapsedTime * heart.userData.speed;
-                    const angle = heart.userData.baseAngle + t;
-                    const radius = heart.userData.baseRadius + Math.sin(t * 2) * 0.8;
-                    const height = Math.sin(t + heart.userData.floatOffset) * 5 + 1;
-
-                    heart.position.set(
-                        Math.cos(angle) * radius,
-                        height,
-                        Math.sin(angle) * radius
-                    );
-                    heart.rotation.y = -angle;
-                    heart.rotation.z = Math.sin(t * 3) * 0.2;
-                }
-            });
-        }
-
         class Particle {
             constructor(mesh, type, isDust = false) {
                 this.mesh = mesh;
@@ -675,20 +514,27 @@
                 this.posScatter = new THREE.Vector3();
                 this.baseScale = mesh.scale.x;
 
-                const speedMult = type === 'PHOTO' ? 0.45 : 2.0;
+                const speedMult = type === 'PHOTO' ? 0.5 : 2.2;
                 this.spinSpeed = new THREE.Vector3(
                     (Math.random() - 0.5) * speedMult,
                     (Math.random() - 0.5) * speedMult,
                     (Math.random() - 0.5) * speedMult
                 );
-                this.orbitPhase = Math.random() * Math.PI * 2;
+
+                // Orbit parameters for floating photos in mid-air around the tree
+                this.orbitAngle = 0;
+                this.orbitRadius = 11;
+                this.orbitBaseY = 0;
+                this.orbitSpeed = 0.25;
+                this.bobPhase = Math.random() * Math.PI * 2;
+
                 this.calculatePositions();
             }
 
             calculatePositions() {
                 if (this.type === 'PHOTO') {
                     this.posTree.set(0, 0, 0);
-                    const rScatter = 8.5 + Math.random() * 8;
+                    const rScatter = 9 + Math.random() * 7;
                     const theta = Math.random() * Math.PI * 2;
                     const phi = Math.acos(2 * Math.random() - 1) * 0.65 + Math.PI * 0.18;
                     this.posScatter.set(
@@ -708,7 +554,7 @@
                 const r = rMax * (0.8 + Math.random() * 0.4);
                 this.posTree.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
 
-                const rScatter = this.isDust ? (12 + Math.random() * 20) : (8 + Math.random() * 12);
+                const rScatter = this.isDust ? (12 + Math.random() * 20) : (9 + Math.random() * 14);
                 const theta = Math.random() * Math.PI * 2;
                 const phi = Math.acos(2 * Math.random() - 1);
                 this.posScatter.set(
@@ -718,73 +564,89 @@
                 );
             }
 
-            update(dt, mode, focusTargetMesh) {
+            getZoomScale() {
+                const dist = 15;
+                const vFovRad = THREE.MathUtils.degToRad(camera.fov);
+                const frustumHeight = 2 * dist * Math.tan(vFovRad / 2);
+                const frustumWidth = frustumHeight * camera.aspect;
+                return Math.min(4.8, (frustumWidth * 0.74) / 1.32, (frustumHeight * 0.68) / 1.32);
+            }
+
+            update(dt, phase, zoomedPhoto) {
+                const isZoomed = this.type === 'PHOTO' && this.mesh === zoomedPhoto;
                 let target = this.posTree;
 
-                if (mode === 'SCATTER') {
-                    if (this.type === 'PHOTO') {
-                        // Gentle floating orbit for photos in scatter mode
-                        const floatY = Math.sin(clock.elapsedTime * 1.4 + this.orbitPhase) * 1.2;
-                        target = new THREE.Vector3(this.posScatter.x, this.posScatter.y + floatY, this.posScatter.z);
-                    } else {
-                        target = this.posScatter;
-                    }
-                } else if (mode === 'FOCUS') {
-                    if (this.mesh === focusTargetMesh) {
-                        const desiredWorldPos = new THREE.Vector3(0, 1.5, camera.position.z - 16);
-                        const invMatrix = new THREE.Matrix4().copy(mainGroup.matrixWorld).invert();
-                        target = desiredWorldPos.applyMatrix4(invMatrix);
-                    } else {
-                        target = this.posScatter;
-                    }
+                if (isZoomed) {
+                    const desiredWorldPos = new THREE.Vector3(0, 1.2, camera.position.z - 15);
+                    const invMatrix = new THREE.Matrix4().copy(mainGroup.matrixWorld).invert();
+                    target = desiredWorldPos.applyMatrix4(invMatrix);
+                } else if (phase === 'BURST') {
+                    target = this.posScatter;
+                } else if (phase === 'TREE_FLOAT' && this.type === 'PHOTO') {
+                    const t = clock.elapsedTime;
+                    const angle = this.orbitAngle + t * this.orbitSpeed;
+                    const bobY = Math.sin(t * 1.15 + this.bobPhase) * 1.35;
+                    const r = this.orbitRadius + Math.sin(t * 0.7 + this.bobPhase) * 1.1;
+                    target = new THREE.Vector3(
+                        Math.cos(angle) * r,
+                        this.orbitBaseY + bobY,
+                        Math.sin(angle) * r
+                    );
                 }
 
-                const lerpSpeed = (mode === 'FOCUS' && this.mesh === focusTargetMesh) ? 4.5 : 2.2;
+                const lerpSpeed = isZoomed ? 5.5 : (phase === 'BURST' ? 2.4 : 2.0);
                 this.mesh.position.lerp(target, lerpSpeed * dt);
 
-                if (mode === 'SCATTER') {
-                    if (this.type === 'PHOTO') {
-                        this.mesh.rotation.y += 0.65 * dt;
-                        this.mesh.rotation.x = Math.sin(clock.elapsedTime + this.orbitPhase) * 0.16;
-                        this.mesh.rotation.z = Math.cos(clock.elapsedTime * 0.8 + this.orbitPhase) * 0.1;
+                // Rotation
+                if (isZoomed) {
+                    this.mesh.lookAt(camera.position);
+                } else if (this.type === 'PHOTO') {
+                    if (phase === 'GREETING') {
+                        this.mesh.lookAt(0, this.mesh.position.y, 0);
+                        this.mesh.rotateY(Math.PI);
+                    } else if (phase === 'BURST') {
+                        this.mesh.rotation.y += 0.8 * dt;
+                        this.mesh.rotation.x = Math.sin(clock.elapsedTime + this.bobPhase) * 0.2;
+                        this.mesh.rotation.z = Math.cos(clock.elapsedTime * 0.8 + this.bobPhase) * 0.12;
                     } else {
+                        // Gently sway in mid-air while staying readable
+                        this.mesh.lookAt(0, this.mesh.position.y, 0);
+                        this.mesh.rotateY(Math.PI + Math.sin(clock.elapsedTime * 0.85 + this.bobPhase) * 0.28);
+                        this.mesh.rotateX(Math.sin(clock.elapsedTime * 0.65 + this.bobPhase) * 0.08);
+                    }
+                } else {
+                    if (phase === 'BURST') {
                         this.mesh.rotation.x += this.spinSpeed.x * dt;
                         this.mesh.rotation.y += this.spinSpeed.y * dt;
                         this.mesh.rotation.z += this.spinSpeed.z * dt;
-                    }
-                } else if (mode === 'TREE') {
-                    if (this.type === 'PHOTO') {
-                        this.mesh.lookAt(0, this.mesh.position.y, 0);
-                        this.mesh.rotateY(Math.PI);
                     } else {
                         this.mesh.rotation.x = THREE.MathUtils.lerp(this.mesh.rotation.x, 0, dt);
                         this.mesh.rotation.z = THREE.MathUtils.lerp(this.mesh.rotation.z, 0, dt);
                         this.mesh.rotation.y += 0.5 * dt;
                     }
-                } else if (mode === 'FOCUS' && this.mesh !== focusTargetMesh) {
-                    this.mesh.rotation.y += 0.45 * dt;
                 }
 
-                if (mode === 'FOCUS' && this.mesh === focusTargetMesh) {
-                    this.mesh.lookAt(camera.position);
-                }
-
+                // Scale
                 let s = this.baseScale;
                 if (this.isDust) {
-                    s = mode === 'TREE' ? 0 : this.baseScale * (0.8 + 0.4 * Math.sin(clock.elapsedTime * 4 + this.mesh.id));
-                } else if (mode === 'SCATTER' && this.type === 'PHOTO') {
-                    s = this.baseScale * 2.5;
-                } else if (mode === 'FOCUS') {
-                    if (this.mesh === focusTargetMesh) {
-                        const narrowFactor = window.innerWidth < 600 ? 3.5 : 4.6;
-                        s = narrowFactor;
+                    s = phase === 'BURST'
+                        ? this.baseScale * (0.9 + 0.4 * Math.sin(clock.elapsedTime * 4 + this.mesh.id))
+                        : this.baseScale * 0.35 * (0.7 + 0.3 * Math.sin(clock.elapsedTime * 3 + this.mesh.id));
+                } else if (this.type === 'PHOTO') {
+                    if (isZoomed) {
+                        s = this.getZoomScale();
+                    } else if (phase === 'GREETING') {
+                        s = this.baseScale * 0.8;
+                    } else if (phase === 'BURST') {
+                        s = this.baseScale * 1.9;
                     } else {
-                        s = this.type === 'PHOTO' ? this.baseScale * 1.4 : this.baseScale * 0.8;
+                        const floatScale = window.innerWidth < 600 ? 1.45 : 1.68;
+                        s = zoomedPhoto ? floatScale * 0.72 : floatScale;
                     }
                 }
 
-                const scaleTarget = new THREE.Vector3(s, s, s);
-                this.mesh.scale.lerp(scaleTarget, 4 * dt);
+                const scaleLerp = isZoomed ? 5.5 : 3.5;
+                this.mesh.scale.lerp(new THREE.Vector3(s, s, s), scaleLerp * dt);
             }
         }
 
@@ -793,19 +655,22 @@
             const count = photos.length;
             if (count === 0) return;
 
-            const h = CONFIG.particles.treeHeight * 0.85;
-            const bottomY = -h / 2;
-            const stepY = h / count;
-            const loops = 2.5;
-
+            const goldenAngle = 2.399963229728653;
             photos.forEach((p, i) => {
-                const y = bottomY + stepY * i + stepY / 2;
-                const fullH = CONFIG.particles.treeHeight;
-                const normalizedH = (y + fullH / 2) / fullH;
-                const rMax = Math.max(1.2, CONFIG.particles.treeRadius * (1.0 - normalizedH));
-                const r = rMax + 3.0;
-                const angle = normalizedH * Math.PI * 2 * loops + Math.PI / 4;
-                p.posTree.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
+                const frac = count > 1 ? i / (count - 1) : 0.5;
+                // Position on tree during greeting
+                const h = CONFIG.particles.treeHeight * 0.84;
+                const yTree = -h / 2 + h * frac;
+                const normH = (yTree + CONFIG.particles.treeHeight / 2) / CONFIG.particles.treeHeight;
+                const rTree = Math.max(1.4, CONFIG.particles.treeRadius * (1.0 - normH)) + 2.8;
+                const angleTree = i * goldenAngle;
+                p.posTree.set(Math.cos(angleTree) * rTree, yTree, Math.sin(angleTree) * rTree);
+
+                // 3D layered golden-spiral orbit in mid-air around the tree
+                p.orbitAngle = i * goldenAngle;
+                p.orbitRadius = 11.2 + (i % 4) * 1.85;
+                p.orbitBaseY = -7.5 + frac * 16.5;
+                p.orbitSpeed = 0.2;
             });
         }
 
@@ -920,14 +785,15 @@
             }
         }
 
+        const sharedFrameGeo = new THREE.BoxGeometry(1.32, 1.32, 0.03);
+        const sharedFrameMat = new THREE.MeshStandardMaterial({
+            color: CONFIG.colors.champagneGold,
+            metalness: 1.0,
+            roughness: 0.12
+        });
+
         function addPhotoToScene(texture) {
-            const frameGeo = new THREE.BoxGeometry(1.32, 1.32, 0.03);
-            const frameMat = new THREE.MeshStandardMaterial({
-                color: CONFIG.colors.champagneGold,
-                metalness: 1.0,
-                roughness: 0.12
-            });
-            const frame = new THREE.Mesh(frameGeo, frameMat);
+            const frame = new THREE.Mesh(sharedFrameGeo, sharedFrameMat);
 
             let width = 1.2;
             let height = 1.2;
@@ -938,7 +804,7 @@
             }
 
             const photoGeo = new THREE.PlaneGeometry(width, height);
-            const photoMat = new THREE.MeshBasicMaterial({ map: texture });
+            const photoMat = new THREE.MeshBasicMaterial({ map: texture, color: 0xf4f4f4 });
 
             const frontPhoto = new THREE.Mesh(photoGeo, photoMat);
             frontPhoto.position.z = 0.025;
@@ -948,6 +814,7 @@
             backPhoto.rotation.y = Math.PI;
 
             const group = new THREE.Group();
+            group.userData.isPhotoGroup = true;
             frame.scale.set(width / 1.2, height / 1.2, 1);
             group.add(frame, frontPhoto, backPhoto);
             group.scale.set(0.85, 0.85, 0.85);
@@ -955,11 +822,14 @@
             photoMeshGroup.add(group);
             photoMeshes.push(group);
             particleSystem.push(new Particle(group, 'PHOTO', false));
-            updatePhotoLayout();
         }
 
         function loadPhotos() {
             const loader = new THREE.TextureLoader();
+            const loaderTextEl = document.querySelector('#loader .loader-text');
+            const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+            let doneCount = 0;
+
             return Promise.all(
                 PHOTO_PATHS.map(
                     url =>
@@ -968,102 +838,81 @@
                                 url,
                                 tex => {
                                     tex.colorSpace = THREE.SRGBColorSpace;
+                                    tex.anisotropy = maxAniso;
                                     addPhotoToScene(tex);
+                                    doneCount++;
+                                    if (loaderTextEl) loaderTextEl.textContent = `Loading Memories (${doneCount}/${PHOTO_PATHS.length})`;
                                     resolve();
                                 },
                                 undefined,
-                                () => resolve()
+                                () => {
+                                    doneCount++;
+                                    resolve();
+                                }
                             );
                         })
                 )
-            );
+            ).then(() => updatePhotoLayout());
         }
 
         // ==========================================
-        // 3. LỜI CHÚC & CHUỖI ANIMATION TỰ ĐỘNG
+        // 3. LỜI CHÚC TỰ ĐỘNG -> BUNG RA -> GHÉP CÂY THÔNG
         // ==========================================
-        let typeTimer = null;
-
-        function showGreetingCard() {
-            STATE.autoPlay = false;
-            STATE.mode = 'TREE';
-            STATE.focusTarget = null;
-            STATE.heartActive = false;
-            stageLabel.textContent = 'Season\'s Greetings';
-            setActiveButton('greeting');
-            greetingOverlay.classList.remove('hidden');
-
+        function playGreetingThenBurst() {
+            STATE.phase = 'GREETING';
             document.getElementById('greeting-eyebrow').textContent = GREETING.eyebrow;
             document.getElementById('greeting-title').textContent = GREETING.title;
 
-            clearInterval(typeTimer);
             const text = GREETING.message;
             let idx = 0;
             greetingTextEl.innerHTML = '<span class="cursor-blink"></span>';
 
-            typeTimer = setInterval(() => {
+            const typeTimer = setInterval(() => {
                 idx++;
-                const slice = text.slice(0, idx);
-                greetingTextEl.textContent = slice;
+                greetingTextEl.textContent = text.slice(0, idx);
                 const cursor = document.createElement('span');
                 cursor.className = 'cursor-blink';
                 greetingTextEl.appendChild(cursor);
 
                 if (idx >= text.length) {
                     clearInterval(typeTimer);
+                    greetingSubhintEl.textContent = 'Chuẩn bị mở kỷ niệm...';
+                    setTimeout(startBurstPhase, CONFIG.timings.afterGreetingMs);
                 }
-            }, 26);
+            }, CONFIG.timings.typeCharMs);
         }
 
-        function startAutoAnimation() {
-            clearInterval(typeTimer);
+        function startBurstPhase() {
+            if (STATE.phase !== 'GREETING') return;
             greetingOverlay.classList.add('hidden');
-            STATE.autoPlay = true;
-            STATE.autoTimer = 0;
-            STATE.photoIndex = 0;
-            STATE.mode = 'SCATTER';
-            STATE.focusTarget = null;
-            STATE.heartActive = true;
-            stageLabel.textContent = 'Bung tỏa kỷ niệm ✨';
-            setActiveButton('auto');
+            STATE.phase = 'BURST';
+            STATE.burstElapsed = 0;
         }
 
-        function updateAutoChoreography(dt) {
-            if (!STATE.autoPlay) return;
-            STATE.autoTimer += dt;
-
-            const photoCount = Math.max(1, photoMeshes.length);
-            const scatterDur = 4.2;
-            const perPhotoDur = 3.6;
-            const focusTotal = photoCount * perPhotoDur;
-            const treeHeartDur = 5.5;
-            const cycleTotal = scatterDur + focusTotal + treeHeartDur;
-            const t = STATE.autoTimer % cycleTotal;
-
-            if (t < scatterDur) {
-                STATE.mode = 'SCATTER';
-                STATE.focusTarget = null;
-                STATE.heartActive = true;
-                stageLabel.textContent = 'Kỷ niệm bay lượn ✨';
-            } else if (t < scatterDur + focusTotal) {
-                const focusElapsed = t - scatterDur;
-                const idx = Math.min(photoCount - 1, Math.floor(focusElapsed / perPhotoDur));
-                STATE.mode = 'FOCUS';
-                STATE.focusTarget = photoMeshes[idx] || null;
-                STATE.heartActive = false;
-                stageLabel.textContent = `Khoảnh khắc ${idx + 1} / ${photoCount}`;
-            } else {
-                STATE.mode = 'TREE';
-                STATE.focusTarget = null;
-                STATE.heartActive = true;
-                stageLabel.textContent = 'Grand Luxury Tree 🎄';
+        function updateBottomHint() {
+            if (STATE.phase !== 'TREE_FLOAT') {
+                bottomHintEl.classList.remove('visible');
+                return;
             }
+            bottomHintEl.textContent = STATE.zoomedPhoto
+                ? 'Nhấn vào màn hình hoặc ảnh để thu nhỏ'
+                : 'Nhấn vào ảnh bất kỳ để phóng to • Kéo để xoay';
+            bottomHintEl.classList.add('visible');
         }
 
-        function setActiveButton(action) {
-            document.querySelectorAll('.pill-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.action === action);
-            });
+        function findHitPhoto(clientX, clientY) {
+            pointer.x = (clientX / window.innerWidth) * 2 - 1;
+            pointer.y = -(clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(pointer, camera);
+
+            const hits = raycaster.intersectObjects(photoMeshes, true);
+            if (!hits.length) return null;
+
+            let obj = hits[0].object;
+            while (obj && !obj.userData.isPhotoGroup) {
+                obj = obj.parent;
+            }
+            return obj || null;
         }
 
         function setupEvents() {
@@ -1075,83 +924,54 @@
                 composer.setSize(window.innerWidth, window.innerHeight);
             });
 
-            document.getElementById('btn-start-show').addEventListener('click', startAutoAnimation);
-
-            const toggleUiBtn = document.getElementById('btn-toggle-ui');
-            const toggleUi = () => {
-                const hidden = controlsBar.classList.toggle('ui-hidden');
-                document.getElementById('ui-layer').classList.toggle('ui-hidden', hidden);
-                toggleUiBtn.textContent = hidden ? '👁 Hiện nút' : '👁 Ẩn nút';
-            };
-            toggleUiBtn.addEventListener('click', toggleUi);
-
             window.addEventListener('keydown', e => {
-                if (e.key.toLowerCase() === 'h') toggleUi();
-            });
-
-            controlsBar.addEventListener('click', e => {
-                const btn = e.target.closest('.pill-btn');
-                if (!btn) return;
-                const action = btn.dataset.action;
-
-                if (action === 'auto') {
-                    startAutoAnimation();
-                } else if (action === 'tree') {
-                    STATE.autoPlay = false;
-                    STATE.mode = 'TREE';
-                    STATE.focusTarget = null;
-                    STATE.heartActive = false;
-                    stageLabel.textContent = 'Grand Luxury Tree 🎄';
-                    setActiveButton('tree');
-                } else if (action === 'scatter') {
-                    STATE.autoPlay = false;
-                    STATE.mode = 'SCATTER';
-                    STATE.focusTarget = null;
-                    STATE.heartActive = false;
-                    stageLabel.textContent = 'Bung tỏa kỷ niệm ✨';
-                    setActiveButton('scatter');
-                } else if (action === 'next-photo') {
-                    STATE.autoPlay = false;
-                    STATE.mode = 'FOCUS';
-                    STATE.heartActive = false;
-                    if (photoMeshes.length > 0) {
-                        STATE.focusTarget = photoMeshes[STATE.photoIndex % photoMeshes.length];
-                        stageLabel.textContent = `Khoảnh khắc ${(STATE.photoIndex % photoMeshes.length) + 1} / ${photoMeshes.length}`;
-                        STATE.photoIndex++;
-                    }
-                    setActiveButton('next-photo');
-                } else if (action === 'heart') {
-                    STATE.autoPlay = false;
-                    STATE.mode = 'TREE';
-                    STATE.focusTarget = null;
-                    STATE.heartActive = true;
-                    stageLabel.textContent = 'Merry Christmas 💖';
-                    setActiveButton('heart');
-                } else if (action === 'greeting') {
-                    showGreetingCard();
+                if (e.key === 'Escape' && STATE.zoomedPhoto) {
+                    STATE.zoomedPhoto = null;
+                    updateBottomHint();
                 }
             });
 
-            // Pointer drag rotation (mouse & touch)
-            const container = document.getElementById('canvas-container');
-            container.addEventListener('pointerdown', e => {
+            canvasContainer.addEventListener('pointerdown', e => {
+                if (STATE.phase === 'GREETING') return;
                 STATE.drag.active = true;
+                STATE.drag.moved = false;
+                STATE.drag.startX = e.clientX;
+                STATE.drag.startY = e.clientY;
                 STATE.drag.lastX = e.clientX;
                 STATE.drag.lastY = e.clientY;
             });
+
             window.addEventListener('pointermove', e => {
-                if (!STATE.drag.active) return;
-                const dx = e.clientX - STATE.drag.lastX;
-                const dy = e.clientY - STATE.drag.lastY;
-                STATE.drag.lastX = e.clientX;
-                STATE.drag.lastY = e.clientY;
-                STATE.drag.velY = dx * 0.006;
-                STATE.drag.velX = dy * 0.003;
-                STATE.rotation.y += STATE.drag.velY;
-                STATE.rotation.x = THREE.MathUtils.clamp(STATE.rotation.x + STATE.drag.velX, -0.45, 0.45);
+                if (STATE.drag.active) {
+                    const dx = e.clientX - STATE.drag.lastX;
+                    const dy = e.clientY - STATE.drag.lastY;
+                    STATE.drag.lastX = e.clientX;
+                    STATE.drag.lastY = e.clientY;
+                    if (Math.hypot(e.clientX - STATE.drag.startX, e.clientY - STATE.drag.startY) > 6) {
+                        STATE.drag.moved = true;
+                    }
+                    STATE.rotation.y += dx * 0.006;
+                    STATE.rotation.x = THREE.MathUtils.clamp(STATE.rotation.x + dy * 0.003, -0.45, 0.45);
+                } else if (STATE.phase === 'TREE_FLOAT') {
+                    const hovered = findHitPhoto(e.clientX, e.clientY);
+                    canvasContainer.classList.toggle('photo-hover', Boolean(hovered));
+                }
             });
-            window.addEventListener('pointerup', () => {
+
+            window.addEventListener('pointerup', e => {
+                if (!STATE.drag.active) return;
+                const wasDrag = STATE.drag.moved;
                 STATE.drag.active = false;
+
+                if (wasDrag || STATE.phase !== 'TREE_FLOAT') return;
+
+                const hitPhoto = findHitPhoto(e.clientX, e.clientY);
+                if (hitPhoto) {
+                    STATE.zoomedPhoto = STATE.zoomedPhoto === hitPhoto ? null : hitPhoto;
+                } else if (STATE.zoomedPhoto) {
+                    STATE.zoomedPhoto = null;
+                }
+                updateBottomHint();
             });
         }
 
@@ -1159,11 +979,17 @@
             requestAnimationFrame(animate);
             const dt = Math.min(clock.getDelta(), 0.05);
 
-            updateAutoChoreography(dt);
+            if (STATE.phase === 'BURST') {
+                STATE.burstElapsed += dt;
+                if (STATE.burstElapsed >= CONFIG.timings.burstDurationSec) {
+                    STATE.phase = 'TREE_FLOAT';
+                    updateBottomHint();
+                }
+            }
 
             if (!STATE.drag.active) {
-                const autoRotSpeed = STATE.mode === 'TREE' ? 0.32 : (STATE.mode === 'SCATTER' ? 0.18 : 0.06);
-                STATE.rotation.y += autoRotSpeed * dt;
+                const rotSpeed = STATE.zoomedPhoto ? 0.04 : (STATE.phase === 'BURST' ? 0.25 : 0.22);
+                STATE.rotation.y += rotSpeed * dt;
                 STATE.rotation.x = THREE.MathUtils.lerp(STATE.rotation.x, 0, 1.5 * dt);
             }
 
@@ -1171,9 +997,8 @@
             mainGroup.rotation.x = STATE.rotation.x;
             mainGroup.updateMatrixWorld(true);
 
-            particleSystem.forEach(p => p.update(dt, STATE.mode, STATE.focusTarget));
+            particleSystem.forEach(p => p.update(dt, STATE.phase, STATE.zoomedPhoto));
             updateSnow();
-            updateHeartParticles(dt);
 
             composer.render();
         }
@@ -1186,7 +1011,6 @@
             createParticles();
             createDust();
             createSnow();
-            createHeartSystem();
             setupPostProcessing();
             setupEvents();
 
@@ -1196,7 +1020,7 @@
             loader.style.opacity = 0;
             setTimeout(() => loader.remove(), 800);
 
-            showGreetingCard();
+            playGreetingThenBurst();
             animate();
         }
 
